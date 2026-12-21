@@ -1,11 +1,443 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
-    <meta http-equiv="Refresh" content="0; url='https://example.com/'" />
-    <script>window.location.replace("https://example.com/");</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APK BUILD ARD V3</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#04170e;color:#eafff0;font:14px Arial;padding-bottom:75px}
+header,nav{position:fixed;background:#071e13ed;backdrop-filter:blur(15px);z-index:5}
+header{top:0;width:100%;padding:15px;border-bottom:1px solid #245c3d;display:flex;justify-content:space-between}
+nav{bottom:0;width:100%;display:flex;overflow:auto;padding:7px;border-top:1px solid #245c3d}
+button{background:linear-gradient(130deg,#18864c,#073b24);color:white;border:1px solid #347b50;border-radius:12px;padding:11px;margin:3px;font-weight:bold}
+nav button{min-width:68px;font-size:10px}
+main{padding:65px 12px 15px;max-width:850px;margin:auto}
+.page{display:none}.page.active{display:block}
+.card,.tile{background:linear-gradient(145deg,#123d27,#092116);border:1px solid #245d3d;border-radius:17px;padding:14px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+input,textarea,select{width:100%;background:#04170e;color:white;border:1px solid #347b50;border-radius:10px;padding:12px;margin:6px 0}
+textarea{min-height:100px}
+.photo{width:100%;height:120px;object-fit:cover;border-radius:10px}
+h2,h3{color:#75ffa9}.muted{color:#9bb9a6;font-size:12px}
+.chat{height:260px;overflow:auto;background:#03140b;padding:9px;border-radius:12px}
+.msg{padding:10px;margin:6px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{background:#145333;text-align:right}.ai{background:#183323}
+</style>
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
-    Redirecting...
+<body>
+<header><b style="color:#55ff9c">⚡ APK BUILD ARD V3</b><button onclick="page('settings')">☰</button></header>
+<main>
+
+<section id="dashboard" class="page active">
+<h2>WELCOME BACK 👑</h2>
+<div class="card">
+<h3 id="welcome">AMZ USER</h3><p id="clock"></p>
+<p>APK BUILD ARD V3 • VERSION 3.0</p>
+<p>DEVELOPER: AMZ RAPZ DINZZ</p>
+</div>
+<div class="grid">
+<div class="tile">🤖<h3>AI AMZ</h3></div>
+<div class="tile">🖼️<h3>IDE KE HTML</h3></div>
+<div class="tile">💻<h3>HTML EDITOR</h3></div>
+<div class="tile">📦<h3>WEB2APK</h3></div>
+</div>
+</section>
+
+<section id="idea" class="page">
+<h2>🖼️ IDE KE HTML</h2>
+<div class="card">
+<h3>UPLOAD FOTO REFERENSI</h3>
+<input id="photos" type="file" accept="image/*" multiple>
+<p id="count" class="muted">0/4 FOTO</p>
+<div id="gallery" class="grid"></div>
+<button onclick="clearPhotos()">HAPUS SEMUA FOTO</button>
+</div>
+<div class="card">
+<textarea id="ideaText" placeholder="Masukkan ide aplikasi atau desain..."></textarea>
+<button onclick="generateIdea()">✨ GENERATE HTML</button>
+<p id="ideaStatus" class="muted"></p>
+<textarea id="ideaResult" placeholder="Hasil HTML..." style="min-height:200px"></textarea>
+<button onclick="copy('ideaResult')">COPY</button>
+<button onclick="download('ideaResult','hasil.html')">DOWNLOAD</button>
+<button onclick="preview('ideaResult')">PREVIEW</button>
+</div>
+</section>
+
+<section id="ai" class="page">
+<h2>🤖 AI AMZ</h2>
+<div class="card">
+<select id="model"><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite</option></select>
+<div id="chat" class="chat"></div>
+<textarea id="message" placeholder="Chat dengan AI..."></textarea>
+<button onclick="send()">KIRIM ➤</button>
+<button onclick="clearChat()">CHAT BARU</button>
+<p id="chatStatus" class="muted"></p>
+</div>
+<div class="card">
+<h3>📎 SKILL / FILE</h3>
+<input type="file" id="skills" multiple accept=".txt,.md,.json,.pdf,.zip">
+<p id="skillStatus" class="muted">Pilih file skill.</p>
+</div>
+<div class="card">
+<h3>🎨 IMAGE & VIDEO GENERATOR</h3>
+<p>Memerlukan layanan AI gambar/video terpisah.</p>
+</div>
+</section>
+
+<section id="editor" class="page">
+<h2>💻 HTML EDITOR</h2>
+<div class="card">
+<textarea id="html" placeholder="HTML"></textarea>
+<textarea id="css" placeholder="CSS"></textarea>
+<textarea id="js" placeholder="JavaScript"></textarea>
+<button onclick="runEditor()">PREVIEW</button>
+<button onclick="saveEditor()">SIMPAN</button>
+<button onclick="downloadEditor()">DOWNLOAD HTML</button>
+<iframe id="preview" style="width:100%;height:300px;background:white;border:0;border-radius:10px"></iframe>
+</div>
+</section>
+
+<section id="project" class="page">
+<h2>📁 PROJECT MANAGER</h2>
+<div class="card">
+<input id="pname" placeholder="Nama project">
+<textarea id="pdata" placeholder="Isi project"></textarea>
+<button onclick="saveProject()">SIMPAN PROJECT</button>
+<div id="projects"></div>
+</div>
+</section>
+
+<section id="web2apk" class="page">
+<h2>📦 WEB2APK BUILDER</h2>
+<div class="card">
+<input id="appname" placeholder="Nama aplikasi">
+<input id="package" placeholder="Package name">
+<input id="version" placeholder="Versi" value="1.0">
+<input type="file" accept="image/*">
+<textarea id="buildhtml" placeholder="Masukkan HTML aplikasi"></textarea>
+<button onclick="preview('buildhtml')">PREVIEW</button>
+<button onclick="download('buildhtml','aplikasi.html')">DOWNLOAD HTML</button>
+<p class="muted">Build APK membutuhkan layanan kompiler eksternal.</p>
+<button onclick="window.open('https://web2apk-cid-nyr-dev.vercel.app/web2apk-site/')">WEB2APK 1</button>
+<button onclick="window.open('https://rfweb2apk.rf.gd/')">WEB2APK 2</button>
+</div>
+</section>
+
+<section id="tools" class="page">
+<h2>🧰 40 TOOLS</h2>
+<div class="grid" id="toolGrid"></div>
+<div class="card">
+<h3 id="toolName">Pilih tools</h3>
+<textarea id="toolInput" placeholder="Masukkan data..."></textarea>
+<button onclick="runTool()">JALANKAN</button>
+<textarea id="toolOutput" placeholder="Hasil..."></textarea>
+</div>
+</section>
+
+<section id="api" class="page">
+<h2>🔑 API MANAGER</h2>
+<div class="card">
+<input id="key" type="password" placeholder="Gemini API Key">
+<button onclick="saveKey()">SIMPAN API KEY</button>
+<button onclick="testKey()">TEST KONEKSI</button>
+<p id="apiStatus" class="muted"></p>
+<button onclick="window.open('https://aistudio.google.com/api-keys')">DAPATKAN API KEY</button>
+</div>
+</section>
+
+<section id="developer" class="page">
+<h2>👑 DEVELOPER</h2>
+<div class="card">
+<h3>AMZ RAPZ DINZZ</h3>
+<p>APK BUILD ARD V3</p>
+<button onclick="window.open('https://whatsapp.com/channel/0029Vb9ZwoBAO7RGl5lHbt2G')">ALL INFO UPDATE</button>
+<button onclick="alert('Hubungi admin melalui kontak resmi developer.')">HUBUNGI ADMIN</button>
+<button onclick="alert('Donasi seikhlasnya. Terima kasih!')">DONASI 💚</button>
+</div>
+</section>
+
+<section id="settings" class="page">
+<h2>⚙️ PENGATURAN</h2>
+<div class="card">
+<input id="username" placeholder="Username">
+<button onclick="saveUser()">SIMPAN USERNAME</button>
+<button onclick="document.body.style.background='#071b30'">TEMA BIRU</button>
+<button onclick="document.body.style.background='#04170e'">TEMA HIJAU</button>
+</div>
+</section>
+</main>
+
+<nav>
+<button onclick="page('dashboard')">🏠<br>Dashboard</button>
+<button onclick="page('idea')">🖼️<br>Ide HTML</button>
+<button onclick="page('ai')">🤖<br>AI AMZ</button>
+<button onclick="page('editor')">💻<br>Editor</button>
+<button onclick="page('project')">📁<br>Project</button>
+<button onclick="page('web2apk')">📦<br>Web2APK</button>
+<button onclick="page('tools')">🧰<br>Tools</button>
+<button onclick="page('api')">🔑<br>API</button>
+<button onclick="page('developer')">👑<br>Developer</button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+function page(id){
+document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+$(id).classList.add('active');
+}
+setInterval(()=>$('clock').textContent=new Date().toLocaleString('id-ID'),1000);
+
+let user=localStorage.user||'AMZ USER';
+$('welcome').textContent=user;
+$('username').value=user;
+function saveUser(){
+localStorage.user=$('username').value||'AMZ USER';
+$('welcome').textContent=localStorage.user;
+alert('Tersimpan');
+}
+
+function saveKey(){
+localStorage.ardkey=$('key').value.trim();
+alert('API key disimpan');
+}
+$('key').value=localStorage.ardkey||'';
+
+async function ask(prompt,images=[]){
+let key=localStorage.ardkey;
+if(!key)throw Error('Masukkan API key di API Manager');
+let parts=[{text:prompt},...images.map(x=>({
+inline_data:{mime_type:x.type,data:x.data}
+}))];
+let r=await fetch(
+`https://generativelanguage.googleapis.com/v1beta/models/${$('model').value}:generateContent?key=${encodeURIComponent(key)}`,
+{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({contents:[{parts}]})
+});
+let d=await r.json();
+if(!r.ok)throw Error(d.error?.message||'API gagal');
+return d.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('\n')||'Tidak ada hasil';
+}
+
+/* UPLOAD FOTO DIPERBAIKI */
+let imgs=[];
+$('photos').addEventListener('change',async function(e){
+const files=Array.from(e.target.files);
+for(const f of files){
+if(imgs.length>=4){
+alert('Maksimal 4 foto!');
+break;
+}
+if(!f.type.startsWith('image/')){
+alert(f.name+' bukan gambar');
+continue;
+}
+try{
+const data=await new Promise((resolve,reject)=>{
+const r=new FileReader();
+r.onload=()=>resolve(r.result);
+r.onerror=reject;
+r.readAsDataURL(f);
+});
+imgs.push({
+type:f.type,
+data:data.split(',')[1],
+url:data
+});
+}catch(err){
+alert('Gagal membaca '+f.name);
+}
+}
+renderPhotos();
+e.target.value='';
+});
+
+function renderPhotos(){
+$('count').textContent=imgs.length+'/4 FOTO';
+$('gallery').innerHTML='';
+imgs.forEach((x,i)=>{
+const box=document.createElement('div');
+box.className='card';
+const img=document.createElement('img');
+img.src=x.url;
+img.className='photo';
+const btn=document.createElement('button');
+btn.textContent='HAPUS';
+btn.onclick=()=>{
+imgs.splice(i,1);
+renderPhotos();
+};
+box.append(img,btn);
+$('gallery').appendChild(box);
+});
+}
+
+function clearPhotos(){
+imgs=[];
+renderPhotos();
+$('photos').value='';
+}
+
+async function generateIdea(){
+if(!$('ideaText').value.trim())return alert('Masukkan ide');
+$('ideaStatus').textContent='AI sedang membuat HTML...';
+try{
+$('ideaResult').value=await ask(
+'Buat satu file HTML lengkap, CSS dan JS inline. Gunakan semua foto sebagai referensi visual. Keluarkan kode HTML saja. Ide: '+$('ideaText').value,
+imgs
+);
+$('ideaStatus').textContent='Selesai!';
+}catch(e){
+$('ideaStatus').textContent=e.message;
+}
+}
+
+/* CHAT */
+let history=[];
+function drawChat(){
+$('chat').innerHTML='';
+history.forEach(m=>{
+let d=document.createElement('div');
+d.className='msg '+m.role;
+d.textContent=m.text;
+$('chat').append(d);
+});
+$('chat').scrollTop=$('chat').scrollHeight;
+}
+async function send(){
+let t=$('message').value.trim();
+if(!t)return;
+history.push({role:'user',text:t});
+$('message').value='';
+drawChat();
+$('chatStatus').textContent='AI berpikir...';
+try{
+let a=await ask(history.map(x=>(x.role==='user'?'Pengguna: ':'AI: ')+x.text).join('\n'));
+history.push({role:'ai',text:a});
+drawChat();
+$('chatStatus').textContent='Selesai';
+}catch(e){
+$('chatStatus').textContent=e.message;
+}
+}
+function clearChat(){history=[];drawChat()}
+$('skills').onchange=e=>{
+$('skillStatus').textContent=[...e.target.files].map(x=>x.name).join(', ')+' (file dipilih)';
+};
+
+/* EDITOR */
+function runEditor(){
+let h=$('html').value,c=$('css').value,j=$('js').value;
+$('preview').srcdoc=h.replace('</head>','<style>'+c+'</style></head>').replace('</body>','<script>'+j+'<\/script></body>');
+}
+function saveEditor(){
+['html','css','js'].forEach(x=>localStorage[x]=$(x).value);
+alert('Editor tersimpan');
+}
+function downloadEditor(){
+let h=$('html').value.replace('</head>','<style>'+$('css').value+'</style></head>').replace('</body>','<script>'+$('js').value+'<\/script></body>');
+blob(h,'ard.html');
+}
+function blob(t,n){
+let a=document.createElement('a');
+let u=URL.createObjectURL(new Blob([t],{type:'text/html'}));
+a.href=u;a.download=n;a.click();URL.revokeObjectURL(u);
+}
+function download(id,n){blob($(id).value,n)}
+function copy(id){navigator.clipboard.writeText($(id).value).then(()=>alert('Disalin')).catch(()=>alert('Gagal menyalin'))}
+function preview(id){
+let w=window.open();
+if(w)w.document.write($(id).value);
+else alert('Izinkan pop-up');
+}
+
+/* PROJECT */
+let projects=JSON.parse(localStorage.projects||'[]');
+function saveProject(){
+if(!$('pname').value)return alert('Isi nama project');
+projects.push({n:$('pname').value,d:$('pdata').value});
+localStorage.projects=JSON.stringify(projects);
+renderProjects();
+}
+function renderProjects(){
+$('projects').innerHTML='';
+projects.forEach((p,i)=>{
+let d=document.createElement('div');
+d.className='card';
+d.textContent=p.n;
+let b=document.createElement('button');
+b.textContent='BUKA';
+b.onclick=()=>{$('pname').value=p.n;$('pdata').value=p.d};
+let del=document.createElement('button');
+del.textContent='HAPUS';
+del.onclick=()=>{
+projects.splice(i,1);
+localStorage.projects=JSON.stringify(projects);
+renderProjects();
+};
+d.append(b,del);
+$('projects').append(d);
+});
+}
+renderProjects();
+
+/* TOOLS */
+const names=['Kalkulator','Catatan','To Do List','Penghitung Kata','Huruf Besar','Huruf Kecil','Balik Teks','Copy Teks','Color Picker','Angka Acak','Tanggal','Timer','Stopwatch','URL Encode','URL Decode','JSON Format','JSON Validasi','HTML Preview','Random Picker','Panjang','Berat','Suhu','Mata Uang','Password','Pencarian','Persentase','Rata-rata','Luas Persegi','Luas Segitiga','Lingkaran','Info Browser','Resolusi','Ukuran Teks','Hapus Spasi','Urutkan Teks','Hitung Baris','Hitung Kata','UUID','Base64','Hapus Tanda Baca'];
+let selected=0;
+names.forEach((n,i)=>{
+let b=document.createElement('button');
+b.textContent=(i+1)+'. '+n;
+b.onclick=()=>{selected=i;$('toolName').textContent=n};
+$('toolGrid').append(b);
+});
+function runTool(){
+let v=$('toolInput').value,r='';
+try{
+switch(selected){
+case 0:r=Function('"use strict";return ('+v+')')();break;
+case 1:localStorage.note=v;r='Catatan tersimpan';break;
+case 2:r=v.split('\n').map(x=>'□ '+x).join('\n');break;
+case 3:case 36:r=(v.match(/\S+/g)||[]).length;break;
+case 4:r=v.toUpperCase();break;
+case 5:r=v.toLowerCase();break;
+case 6:r=[...v].reverse().join('');break;
+case 7:navigator.clipboard.writeText(v);r='Disalin';break;
+case 8:r='Gunakan pemilih warna perangkat';break;
+case 9:r=Math.floor(Math.random()*100000);break;
+case 10:r=new Date().toLocaleString('id-ID');break;
+case 11:case 12:r='Gunakan aplikasi jam perangkat';break;
+case 13:r=encodeURIComponent(v);break;
+case 14:r=decodeURIComponent(v);break;
+case 15:r=JSON.stringify(JSON.parse(v),null,2);break;
+case 16:JSON.parse(v);r='JSON VALID';break;
+case 17:r='Gunakan HTML Editor';break;
+case 18:r=v.split('\n').filter(Boolean).sort(()=>Math.random()-.5)[0]||'';break;
+case 19:r=Number(v)*100+' cm';break;
+case 20:r=Number(v)*1000+' gram';break;
+case 21:r=Number(v)*9/5+32+' °F';break;
+case 22:r='Perlu data kurs terbaru';break;
+case 23:r=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');break;
+case 24:r=v;break;
+case 25:r=Number(v)*.01;break;
+case 26:r=v.split(',').map(Number).reduce((a,b)=>a+b,0)/v.split(',').length;break;
+case 27:r=v.split(',').map(Number).reduce((a,b)=>a*b,1);break;
+case 28:{let[a,b]=v.split(',').map(Number);r=a*b/2;break}
+case 29:r=Math.PI*Number(v)**2;break;
+case 30:r=navigator.userAgent;break;
+case 31:r=screen.width+' x '+screen.height;break;
+case 32:r=new Blob([v]).size+' byte';break;
+case 33:r=v.replace(/\s/g,'');break;
+case 34:r=v.split('\n').sort().join('\n');break;
+case 35:r=v.split('\n').length;break;
+case 37:r=crypto.randomUUID();break;
+case 38:r=btoa(unescape(encodeURIComponent(v)));break;
+case 39:r=v.replace(/[^\w\s]/g,'');break;
+}
+}catch(e){r='Input tidak valid: '+e.message}
+$('toolOutput').value=r;
+}
+</script>
 </body>
 </html>
